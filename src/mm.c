@@ -269,9 +269,24 @@ static void mm_replace_entry(const struct mm_ptable *ptable,
 {
 	pte_t v = *pte;
 
+#if HF_FEAT_BBM
 	/*
-	 * We need to do the break-before-make sequence if both values are
-	 * present and the TLB is being invalidated.
+	 * Without-BBM path:
+	 * Atomically install the new PTE (no prior invalidation).
+	 * Post-invalidate TLB after the new entry is visible.
+	 */
+	*pte = new_pte;
+	if ((ptable->stage1 || mm_stage2_invalidate) &&
+	    arch_mm_pte_is_valid(v, level)) {
+		mm_invalidate_tlb(ptable, begin, begin + mm_entry_size(level),
+				  non_secure);
+	}
+#else
+	/*
+	 * Traditional BBM path:
+	 * Write invalid entry to break the existing mapping.
+	 * Pre-invalidate TLB (includes DSB to wait for completion).
+	 * Write the new entry to make the new mapping.
 	 */
 	if ((ptable->stage1 || mm_stage2_invalidate) &&
 	    arch_mm_pte_is_valid(v, level)) {
@@ -282,6 +297,7 @@ static void mm_replace_entry(const struct mm_ptable *ptable,
 
 	/* Assign the new pte. */
 	*pte = new_pte;
+#endif
 
 	/* Free pages that aren't in use anymore. */
 	mm_free_page_pte(v, level, ppool);

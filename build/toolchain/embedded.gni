@@ -177,6 +177,8 @@ template("embedded_platform_toolchain") {
          "\"max_cpus\" must be defined for ${target_name}.")
   assert(defined(invoker.max_vms),
          "\"max_vms\" must be defined for ${target_name}.")
+  assert(defined(invoker.pagetable_without_bbm),
+         "\"pagetable_without_bbm\" must be defined for ${target_name}.")
   assert(defined(invoker.platform_name),
          "\"platform_name\" must be defined for ${target_name}.")
 
@@ -199,6 +201,7 @@ template("embedded_platform_toolchain") {
     plat_heap_pages = invoker.heap_pages
     plat_max_cpus = invoker.max_cpus
     plat_max_vms = invoker.max_vms
+    plat_pagetable_without_bbm = invoker.pagetable_without_bbm
     if (defined(invoker.toolchain_args)) {
       forward_variables_from(invoker.toolchain_args, "*")
     }
@@ -232,6 +235,8 @@ template("aarch64_common_toolchain") {
          "\"max_cpus\" must be defined for ${target_name}.")
   assert(defined(invoker.max_vms),
          "\"max_vms\" must be defined for ${target_name}.")
+  assert(defined(invoker.pagetable_without_bbm),
+         "\"pagetable_without_bbm\" must be defined for ${target_name}.")
   assert(defined(invoker.gic_version),
          "\"gic_version\" must be defined for ${target_name}.")
   if (invoker.gic_version < 2 || invoker.gic_version >= 5) {
@@ -256,6 +261,7 @@ template("aarch64_common_toolchain") {
                              "heap_pages",
                              "max_cpus",
                              "max_vms",
+                             "pagetable_without_bbm",
                              "platform_name",
                              "extra_ldflags",
                            ])
@@ -355,6 +361,7 @@ template("aarch64_toolchains") {
                              "max_cpus",
                              "max_image_size",
                              "max_vms",
+                             "pagetable_without_bbm",
                              "toolchain_args",
                              "branch_protection",
                            ])
@@ -389,7 +396,8 @@ template("aarch64_toolchains") {
     # Nonsense values because they are required but shouldn't be used.
     heap_pages = 0
     max_vms = 0
-
+    pagetable_without_bbm = 0
+    
     # Add a macro so files can tell whether they are being built for a VM.
     extra_defines = " -DVM_TOOLCHAIN=1"
   }
