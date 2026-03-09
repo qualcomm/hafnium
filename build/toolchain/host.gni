@@ -117,6 +117,8 @@ template("host_toolchain") {
            "\"max_cpus\" must be defined for ${target_name}.")
     assert(defined(invoker.max_vms),
            "\"max_vms\" must be defined for ${target_name}.")
+    assert(defined(invoker.pagetable_without_bbm),
+           "\"pagetable_without_bbm\" must be defined for ${target_name}.")
   }
 
   # Specialize for clang.
@@ -143,6 +145,7 @@ template("host_toolchain") {
         plat_heap_pages = invoker.heap_pages
         plat_max_cpus = invoker.max_cpus
         plat_max_vms = invoker.max_vms
+        plat_pagetable_without_bbm = invoker.pagetable_without_bbm
       }
     }
   }
